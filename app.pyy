@@ -1,0 +1,43 @@
+import streamlit as st
+import pandas as pd
+import plotly.express as px
+
+st.set_page_config(page_title="تحليل منصات التواصل", layout="wide")
+st.title("لوحة تحليل منصات التواصل الاجتماعي")
+st.write("هذا النموذج عام ويمكن استخدامه لأي دراسة أو مشروع إعلامي.")
+
+uploaded_file = st.file_uploader("ارفع ملف البيانات (CSV أو Excel)", type=["csv", "xlsx"])
+
+if uploaded_file:
+    # قراءة الملف حسب نوعه
+    if uploaded_file.name.endswith(".csv"):
+        df = pd.read_csv(uploaded_file)
+    else:
+        df = pd.read_excel(uploaded_file)
+
+    st.success("تم تحميل البيانات بنجاح!")
+
+    st.write("### البيانات:")
+    st.dataframe(df)
+
+    # التحقق من وجود الأعمدة المطلوبة
+    required_cols = ["المنصة", "نسبة الثقة %", "نسبة الاستخدام اليومي %"]
+    if all(col in df.columns for col in required_cols):
+
+        col1, col2 = st.columns(2)
+
+        with col1:
+            st.subheader("ثقة المستخدمين بكل منصة")
+            fig1 = px.bar(df, x="المنصة", y="نسبة الثقة %", color="المنصة")
+            st.plotly_chart(fig1)
+
+        with col2:
+            st.subheader("الاستخدام مقابل الثقة")
+            fig2 = px.scatter(df, x="نسبة الاستخدام اليومي %", y="نسبة الثقة %",
+                              size="نسبة الثقة %", color="المنصة", text="المنصة")
+            st.plotly_chart(fig2)
+
+    else:
+        st.error("الملف يجب أن يحتوي الأعمدة التالية: المنصة، نسبة الثقة %، نسبة الاستخدام اليومي %")
+else:
+    st.info("الرجاء رفع ملف بيانات للبدء بالتحليل.")
